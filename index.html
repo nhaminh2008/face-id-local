@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Face ID Local</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">GITHUB PAGES · LOCAL FIRST</div>
+      <h1>Face ID <span>Local</span></h1>
+      <p class="sub">Nhận diện khuôn mặt ngay trên trình duyệt · dữ liệu lưu trên thiết bị</p>
+    </div>
+    <div class="status"><i id="modelDot"></i><span id="modelStatus">Đang tải mô hình…</span></div>
+  </header>
+
+  <main>
+    <section class="panel camera-panel">
+      <div class="section-head">
+        <div><div class="eyebrow">01 / LIVE CAMERA</div><h2>Camera & nhận diện</h2></div>
+        <span class="pill" id="cameraStatus">Camera chưa bật</span>
+      </div>
+      <div class="video-wrap">
+        <video id="video" autoplay muted playsinline></video>
+        <canvas id="overlay"></canvas>
+        <div class="video-placeholder" id="placeholder">
+          <div class="camera-icon">◉</div>
+          <strong>Camera đang tắt</strong>
+          <span>Bật camera để bắt đầu nhận diện</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="startCamera">Bật camera</button>
+        <button class="secondary" id="stopCamera" disabled>Tắt camera</button>
+      </div>
+      <div class="match-card">
+        <div>
+          <div class="eyebrow">KẾT QUẢ NHẬN DIỆN</div>
+          <div class="match-name" id="matchName">Chưa có kết quả</div>
+          <div class="muted" id="matchMeta">Đưa khuôn mặt vào giữa khung hình</div>
+        </div>
+        <span class="match-state" id="matchState">—</span>
+      </div>
+      <div class="live-results">
+        <div class="result-tabs" role="tablist" aria-label="Kết quả theo trạng thái">
+          <button class="result-tab active" id="unknownTab" data-tab="unknown" role="tab" aria-selected="true">Chưa có dữ liệu <span id="unknownCount">0</span></button>
+          <button class="result-tab" id="knownTab" data-tab="known" role="tab" aria-selected="false">Đã nhận diện <span id="knownCount">0</span></button>
+        </div>
+        <div class="result-list" id="unknownResults"><div class="empty compact">Chưa phát hiện khuôn mặt lạ.</div></div>
+        <div class="result-list" id="knownResults" hidden><div class="empty compact">Chưa nhận diện được ai.</div></div>
+      </div>
+      <p class="hint">Camera chỉ hoạt động khi bạn bật. Việc nhận diện được xử lý trong trình duyệt; không gửi hình ảnh lên máy chủ của ứng dụng.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <div><div class="eyebrow">02 / ENROLLMENT</div><h2>Đăng ký người mới</h2></div>
+      </div>
+      <label for="personName">Tên người <b>*</b></label>
+      <input id="personName" type="text" maxlength="80" placeholder="Ví dụ: Nguyễn Văn A">
+      <label for="personNote">Ghi chú <span class="muted">(không bắt buộc)</span></label>
+      <input id="personNote" type="text" maxlength="180" placeholder="Thông tin bổ sung">
+      <label for="poseSelect">Góc khuôn mặt đang thu thập</label>
+      <select id="poseSelect">
+        <option value="Chính diện">Chính diện — nhìn thẳng camera</option>
+        <option value="Quay trái">Quay trái — xoay đầu sang trái</option>
+        <option value="Quay phải">Quay phải — xoay đầu sang phải</option>
+        <option value="Nhìn lên">Nhìn lên — ngẩng nhẹ đầu</option>
+        <option value="Nhìn xuống">Nhìn xuống — cúi nhẹ đầu</option>
+      </select>
+      <div class="pose-tip" id="poseTip">Nhìn thẳng camera, giữ nét mặt tự nhiên và đủ sáng.</div>
+      <label class="consent"><input id="consent" type="checkbox"> Tôi xác nhận người này đã đồng ý cho thu thập và lưu dữ liệu khuôn mặt.</label>
+      <button class="primary full" id="capture" disabled>Chụp & lưu góc khuôn mặt</button>
+      <p class="hint">Cần bật camera, nhập tên và xác nhận sự đồng ý. Mỗi người nên có nhiều mẫu ở các góc khác nhau.</p>
+      <div id="enrollMessage" class="message" aria-live="polite"></div>
+    </section>
+
+    <section class="panel database-panel">
+      <div class="section-head">
+        <div><div class="eyebrow">03 / LOCAL DATABASE</div><h2>Danh sách đã đăng ký</h2></div>
+        <span class="count" id="peopleCount">0 người</span>
+      </div>
+      <div id="peopleList" class="people-list"><div class="empty">Chưa có dữ liệu. Hãy đăng ký người đầu tiên.</div></div>
+      <div class="db-actions">
+        <button class="secondary" id="exportData">Xuất bản sao lưu</button>
+        <label class="file-button secondary">Nhập bản sao lưu<input id="importData" type="file" accept="application/json"></label>
+      </div>
+      <p class="hint">Dữ liệu nằm trong IndexedDB của trình duyệt hiện tại. Hãy xuất bản sao lưu trước khi xóa dữ liệu trình duyệt hoặc đổi máy.</p>
+    </section>
+
+    <section class="privacy panel">
+      <div class="eyebrow">QUYỀN RIÊNG TƯ & GIỚI HẠN</div>
+      <p>Ứng dụng lưu vector đặc trưng khuôn mặt và tên trong IndexedDB trên thiết bị, không lưu ảnh chụp gốc. Dữ liệu sinh trắc học nhạy cảm: chỉ đăng ký người đã đồng ý, khóa thiết bị và không chia sẻ bản sao lưu cho người khác.</p>
+      <p>Đây là công cụ hỗ trợ nhận diện, có thể nhận nhầm hoặc bỏ sót. Không dùng làm căn cứ duy nhất cho quyết định quan trọng, kiểm soát ra vào, giám sát bí mật hoặc xác minh pháp lý. Góc chụp được gắn nhãn theo lựa chọn của người vận hành; bản MVP chưa tự xác thực tư thế đầu.</p>
+    </section>
+  </main>
+  <footer>Face ID Local · chạy trên GitHub Pages · dữ liệu riêng trên trình duyệt</footer>
+</body>
+</html>
